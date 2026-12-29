@@ -1,0 +1,1 @@
+# Correct words (Dari words, names) that Laal must never mark, one per line.
