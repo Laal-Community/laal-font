@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 (2026-12-30)
+
+- 408,980 misspellings, up from 16,225 (sources, licences and counts per kind in `data/SOURCES.md`):
+  - 36,287 non-word fixes from Persian Wikipedia's edit history (Persian Wikipedia spelling corrections,
+    CC BY-SA 4.0) and 2,070 errors from FAspell (CC BY 4.0), via `data/ext_datasets.py`.
+  - New kinds of generated mistakes: آ written ا, ع written ا, hamza (ئ as ی or ع), «خوا» as «خا», final ة, silent
+    ه joined to «ها»/«ای»/«ام», a letter typed twice, wrong dots, neighbouring keys; typing slips now for words
+    seen 100 times or more (was 2,000).
+- No false positives by construction: a generated form is dropped when Laal's Dari lists, Lilak (lexicon and
+  Hunspell), hazm, PerDT, Persian Wikipedia's titles, the Wikipedia corrections dataset or a merged Persian lexicon
+  knows it as a word or name (`data/ext-valid.txt.gz`, `data/allow-lexicon.txt`). This also removed 2,528 of the
+  0.2.0 rules, such as «تفل» and «صفیر», which are words.
+- New rule layout in the font: words are matched by rules keyed by their first letter, with invisible start and
+  end markers instead of context rules. The font is about 4 times smaller per word and faster: 0.3 s to lay out
+  5,000 words in Chrome with all 408,980 rules, against 0.39 s for 0.2.0 with 16,225. Builds in about 2 minutes.
+- Laal Lite (`fonts/LaalLite-Regular.*`, family "Laal Lite"): the first 60,000 rules in 349 KB, for slow connections.
+- Fixed: a loose «ها» was marked at the start of a word that begins with «ها» (کتاب هابر).
+- Tests: `test/test_sample.py` (200 correct words unmarked, 200 new misspellings marked, a scan of 86,927 correct
+  words; writes `docs/sample.html`) and `test/browser_check.mjs` (loads the fonts in Chromium and times them).
+
 ## 0.2.0 (2026-12-30)
 
 - Laal Community's datasets now feed the font (`data/laal_datasets.py`):
