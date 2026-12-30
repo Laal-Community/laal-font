@@ -9,7 +9,10 @@
 <meta property="og:description" content="بنویس، لعل زیر غلط‌های املایی و نیم‌فاصله‌های جاافتاده خط می‌کشد. رایگان و متن‌باز، ساخت لعل کامیونیتی.">
 <meta name="theme-color" content="#b3122a">
 <style>
-@font-face { font-family: Laal; src: url(Laal-Regular.woff2) format("woff2"); font-display: block; }
+/* Laal Lite (349 KB, 60,000 mistakes) by default; ?full loads Laal with all 408,980 (1.7 MB). */
+@font-face { font-family: Laal; src: url(LaalLite-Regular.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: LaalFull; src: url(Laal-Regular.woff2) format("woff2"); font-display: block; }
+.full textarea { font-family: LaalFull, sans-serif; }
 :root { --red: #b3122a; --ink: #1f2430; --muted: #6b7280; --line: #e6e8ee; --bg: #fbf7f6; --card: #fff; color-scheme: light; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Laal, system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.9; }
@@ -48,6 +51,7 @@ footer a { color: var(--muted); }
   <button id="clear" class="ghost">پاک کن</button>
   <span id="status"></span>
 </div>
+<p id="which" class="legend"></p>
 <div class="legend"><span>غلط املایی یا نیم‌فاصلهٔ جاافتاده</span><span class="blue">«ي» یا «ك» عربی به جای «ی» و «ک»</span></div>
 
 <section>
@@ -59,8 +63,8 @@ footer a { color: var(--muted); }
 
 <section>
   <h2>استفاده</h2>
-  <p>روی رایانه فایل <code>Laal-Regular.ttf</code> را نصب کن و «Laal» را انتخاب کن (برنامه باید از OpenType و فونت رنگی پشتیبانی کند؛ کروم، فایرفاکس و سافاری). در صفحهٔ وب:</p>
-<pre>@font-face { font-family: Laal; src: url(Laal-Regular.woff2) format("woff2"); }
+  <p>فونت پیشنهادی «لعل لایت» است (۳۴۹ کیلوبایت، ۶۰٬۰۰۰ غلط پرکاربردتر). «لعل» کامل (۱٫۷ مگابایت) همهٔ ۴۰۸٬۹۸۰ غلط را می‌شناسد. روی رایانه فایل <code>LaalLite-Regular.ttf</code> (یا <code>Laal-Regular.ttf</code>) را نصب کن و انتخابش کن (برنامه باید از OpenType و فونت رنگی پشتیبانی کند؛ کروم، فایرفاکس و سافاری). در صفحهٔ وب:</p>
+<pre>@font-face { font-family: Laal; src: url(LaalLite-Regular.woff2) format("woff2"); }
 textarea { font-family: Laal; line-height: 2.4; }</pre>
 </section>
 
@@ -72,7 +76,13 @@ textarea { font-family: Laal; line-height: 2.4; }</pre>
 <script type="module">
 import { fix } from "./laal.js";
 const box = document.getElementById("box"), status = document.getElementById("status");
-const rules = await (await fetch("rules.json")).json();
+// Laal Lite and its 60,000 rules by default (1.8 MB of JSON); ?full uses the full font and all rules (13 MB).
+const full = new URLSearchParams(location.search).has("full");
+if (full) document.body.classList.add("full");
+document.getElementById("which").innerHTML = full
+  ? 'فونت کامل «لعل»: ۴۰۸٬۹۸۰ غلط · <a href="?">لعل لایت</a>'
+  : 'فونت «لعل لایت»: ۶۰٬۰۰۰ غلط · <a href="?full">فونت کامل (۱٫۷ مگابایت)</a>';
+const rules = await (await fetch(full ? "rules.json" : "rules-lite.json")).json();
 // Chrome can keep an old line after an edit in a text box: flip a harmless feature so it lays the text out again.
 let flip = false;
 box.addEventListener("input", () => { flip = !flip; box.style.fontFeatureSettings = flip ? '"calt" 1' : '"calt" 1, "kern" 1'; });
