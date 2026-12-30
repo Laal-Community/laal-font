@@ -27,16 +27,18 @@
 
 ## استفاده
 
-**روی رایانه:** `fonts/Laal-Regular.ttf` را نصب کن و «Laal» را انتخاب کن. برنامه باید OpenType (`calt`) و برای رنگ قرمز و آبی، فونت رنگی (COLR) را بشناسد؛ کروم، فایرفاکس و سافاری می‌شناسند.
+**«لعل لایت» (Laal Lite) پیشنهاد ما است:** ۶۰٬۰۰۰ غلط مهم‌تر (فهرست لعل، غلط‌هایی که مردم واقعاً نوشته‌اند، نیم‌فاصله و حرف‌های هم‌صدا) در ۳۴۹ کیلوبایت. «لعل» کامل همهٔ ۴۰۸٬۹۸۰ غلط را در ۱٫۷ مگابایت دارد، برای وقتی که حجم مهم نیست.
+
+**روی رایانه:** `fonts/LaalLite-Regular.ttf` (یا `fonts/Laal-Regular.ttf`) را نصب کن و «Laal Lite» (یا «Laal») را انتخاب کن. برنامه باید OpenType (`calt`) و برای رنگ قرمز و آبی، فونت رنگی (COLR) را بشناسد؛ کروم، فایرفاکس و سافاری می‌شناسند.
 
 **در صفحهٔ وب:**
 
 ```css
-@font-face { font-family: Laal; src: url(Laal-Regular.woff2) format("woff2"); }
+@font-face { font-family: Laal; src: url(LaalLite-Regular.woff2) format("woff2"); }
 textarea { font-family: Laal; line-height: 2.4; }
 ```
 
-برای درست کردن متن، `js/laal.js` همین قاعده‌ها را اجرا می‌کند.
+برای همهٔ غلط‌ها به جای آن `Laal-Regular.woff2` را بگذار. برای درست کردن متن، `js/laal.js` همین قاعده‌ها را اجرا می‌کند: `docs/rules-lite.json` برای لعل لایت و `docs/rules.json` برای همه.
 
 ## محدودیت‌ها
 

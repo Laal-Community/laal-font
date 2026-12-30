@@ -15,7 +15,9 @@
 - New rule layout in the font: words are matched by rules keyed by their first letter, with invisible start and
   end markers instead of context rules. The font is about 4 times smaller per word and faster: 0.3 s to lay out
   5,000 words in Chrome with all 408,980 rules, against 0.39 s for 0.2.0 with 16,225. Builds in about 2 minutes.
-- Laal Lite (`fonts/LaalLite-Regular.*`, family "Laal Lite"): the first 60,000 rules in 349 KB, for slow connections.
+- Laal Lite (`fonts/LaalLite-Regular.*`, family "Laal Lite"): the first 60,000 rules in 349 KB. It is now the
+  recommended font; the full Laal stays available. The demo page uses Laal Lite and `docs/rules-lite.json`
+  (1.8 MB instead of the 13 MB `docs/rules.json`); `?full` switches it to the full font.
 - Fixed: a loose «ها» was marked at the start of a word that begins with «ها» (کتاب هابر).
 - Tests: `test/test_sample.py` (200 correct words unmarked, 200 new misspellings marked, a scan of 86,927 correct
   words; writes `docs/sample.html`) and `test/browser_check.mjs` (loads the fonts in Chromium and times them).

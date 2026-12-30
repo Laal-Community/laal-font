@@ -26,22 +26,38 @@ The font only draws. Your text never changes: copy it and you get exactly what y
 | Misspellings the font knows | 408,980 (0.2.0: 16,225). 1,333 curated by Laal; 38,357 that people really typed and others fixed (Persian Wikipedia's edit history, FAspell); 1,288 missing half-spaces; 9,673 same-sound, آ/ا, ع/ا, hamza, «خوا» and ة mistakes; 358,329 typing slips and rarer same-sound swaps in common words. Sources and licences: `data/SOURCES.md` |
 | Correct words it never marks | Laal's 26,025 Dari words, names and places, plus 805,713 words and names from open lexicons and Persian Wikipedia's titles, plus Lilak's Hunspell dictionary: a generated mistake that any of them knows is thrown away |
 | Text counted | 25 million words of Persian Wikipedia, plus Vajeyab's 11,726 Dari word counts |
-| Web font | Laal: 1.7 MB (woff2), all 408,980. Laal Lite: 349 KB, the first 60,000 (curated, observed, half-space and same-sound mistakes first) |
+| Web font | Laal Lite (recommended): 349 KB, the first 60,000 (curated, observed, half-space and same-sound mistakes first). Laal: 1.7 MB (woff2), all 408,980 |
 | Speed | Chrome lays out a page of 5,000 words in about 0.3 s with Laal and 0.06 s with Laal Lite (0.2.0: 0.39 s); after that each word is cached |
 
 ## Use it
 
-**On a computer:** install `fonts/Laal-Regular.ttf` and pick *Laal*. The app must support OpenType contextual
-rules (`calt`); for the red and blue colour it must also support colour fonts (COLR). Chrome, Firefox and Safari do.
-Without colour support the line takes the text colour.
+**Laal Lite is the one to use.** It knows the 60,000 mistakes that matter most (Laal's curated list, mistakes
+people really typed, missing half-spaces and same-sound letters come first) in 349 KB, a fifth of the size, and lays
+out a page five times faster. The full **Laal** knows all 408,980, mostly extra typing slips in less common words,
+in 1.7 MB: pick it when size does not matter.
 
-**On a web page:** `fonts/Laal-Regular.woff2` knows every mistake; `fonts/LaalLite-Regular.woff2` (family
-*Laal Lite*) is a fifth of the size for slow connections.
+| | Laal Lite (recommended) | Laal (full) |
+| --- | --- | --- |
+| Files | `fonts/LaalLite-Regular.woff2`, `.ttf` | `fonts/Laal-Regular.woff2`, `.ttf` |
+| Font family | *Laal Lite* | *Laal* |
+| Misspellings | 60,000 | 408,980 |
+| Web font (woff2) | 349 KB | 1.7 MB |
+| Rules for `js/laal.js` | `docs/rules-lite.json` (1.8 MB) | `docs/rules.json` (13 MB) |
+
+The files are also attached to each [release](https://github.com/Laal-Community/laal-font/releases).
+
+**On a computer:** install `fonts/LaalLite-Regular.ttf` (or `fonts/Laal-Regular.ttf`) and pick *Laal Lite* (or
+*Laal*). The app must support OpenType contextual rules (`calt`); for the red and blue colour it must also support
+colour fonts (COLR). Chrome, Firefox and Safari do. Without colour support the line takes the text colour.
+
+**On a web page:**
 
 ```css
-@font-face { font-family: Laal; src: url(Laal-Regular.woff2) format("woff2"); }
+@font-face { font-family: Laal; src: url(LaalLite-Regular.woff2) format("woff2"); }
 textarea { font-family: Laal; line-height: 2.4; }
 ```
+
+For every mistake, point `src` at `Laal-Regular.woff2` instead.
 
 In a text box, Chrome can keep an old line after an edit. This makes it lay the text out again:
 
@@ -53,7 +69,9 @@ box.addEventListener("input", () => {
 });
 ```
 
-**To correct text,** `js/laal.js` applies the same rules: `fix(text, rules)` with `docs/rules.json`.
+**To correct text,** `js/laal.js` applies the same rules: `fix(text, rules)` with `docs/rules-lite.json`
+(the rules of Laal Lite) or `docs/rules.json` (all of them). The [demo page](https://laal-community.github.io/laal-font/)
+uses Laal Lite; add `?full` to its address for the full font.
 
 ## Honest limits
 
@@ -88,6 +106,7 @@ python rules/make.py            # rules/words.tsv (add a number to keep only tha
 python build_font.py            # fonts/Laal-Regular.ttf and .woff2 (about 2 minutes)
 python build_font.py --lite 60000   # fonts/LaalLite-Regular.ttf and .woff2
 python rules/export.py          # docs/rules.json for js/laal.js
+python rules/export.py --lite 60000   # docs/rules-lite.json, the rules of Laal Lite
 python test/test_rules.py && python test/test_sample.py && node js/fix_cases.mjs
 node test/browser_check.mjs     # optional, needs playwright: loads the fonts in Chromium and times them
 ```
