@@ -1,9 +1,8 @@
-Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn)
-Copyright 2026 Laal Community (https://github.com/Laal-Community), for the Laal additions (underline glyphs and rules)
+Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn), Copyright 2026 The Laal Project Authors (https://github.com/Laal-Community/laal-font)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://openfontlicense.org
 
 
 -----------------------------------------------------------

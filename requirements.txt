@@ -1,3 +1,5 @@
-fonttools[woff]>=4.50
-uharfbuzz>=0.40
-spylls>=0.1.7
+# Pinned so a build gives the same font files (Google Fonts asks for reproducible builds).
+fonttools[woff]==4.69.1
+brotli==1.2.1
+uharfbuzz==0.57.0
+spylls==0.1.7

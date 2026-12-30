@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.000 (unreleased, branch google-fonts-ready)
+
+Getting ready for Google Fonts. The rules and the drawings are the same as 0.3.0.
+
+- Version 1.000: Google Fonts asks for "Version X.Y" with X.Y at least 1.000.
+- Name table: the licence description is now the exact OFL text Google Fonts asks for; a short description
+  (name 10) replaces Vazirmatn's; the copyright reads "Copyright 2015 The Vazirmatn Project Authors (…), Copyright
+  2026 The Laal Project Authors (…)", the same as the first line of `OFL.txt`.
+- `OFL.txt` now matches Google Fonts' template word for word below its first line.
+- No nested components: an underlined twin now copies its letter's own components instead of pointing at the
+  letter (the outlines are the same, checked glyph by glyph).
+- `.notdef` is a visible box instead of blank; a `meta` table says the font is designed for Arabic script.
+- New: `build.sh`, pinned `requirements.txt`, `AUTHORS.txt`, `CONTRIBUTORS.txt`, `sources/README.md`,
+  `documentation/DESCRIPTION.en_us.html`, `documentation/article/`.
+
 ## Demo page (2026-12-31)
 
 - Voice typing on the demo page: speak Persian or Dari and the words are written into the box, where Laal marks the

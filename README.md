@@ -103,6 +103,9 @@ the base font, so the rules match exactly the glyphs the font produces.
 
 ## Build
 
+`./build.sh` rebuilds both fonts from `base/` and `rules/words.tsv` with the pinned tools in `requirements.txt`
+and runs the tests (`./build.sh --rules` also remakes the rules from the datasets). Step by step:
+
 ```sh
 pip install -r requirements.txt
 python data/laal_datasets.py    # Laal Community's datasets -> data/laal-*.{tsv,txt}
@@ -120,6 +123,21 @@ node test/browser_check.mjs     # optional, needs playwright: loads the fonts in
 do, scans 86,927 correct words for any line, and writes `docs/sample.html` to look at by eye.
 
 `data/count.py` remakes the word counts from a Wikipedia dump.
+
+## Google Fonts
+
+Laal is being prepared for [Google Fonts](https://fonts.google.com). The edition to submit is **Laal Lite**
+(`fonts/LaalLite-Regular.ttf`): Google Fonts serves every font to millions of pages through its API, and Lite is a
+fifth of the size (349 KB as woff2, against 1.7 MB) and lays out text five times faster.
+
+What is in place: OFL with no Reserved Font Name and Vazirmatn's copyright kept (`OFL.txt`), `AUTHORS.txt`,
+`CONTRIBUTORS.txt`, `documentation/DESCRIPTION.en_us.html` and `documentation/article/`, a one-command build
+(`build.sh`) with pinned tools, and a note on what the sources are (`sources/README.md`). Check the fonts with
+[Fontspector](https://github.com/fonttools/fontspector) or `fontbakery check-googlefonts`.
+
+What still needs a decision: the remaining check failures come from Vazirmatn itself (Latin combining marks, the
+dotted circle, tabular figure widths); Laal is built from a binary font, not UFO sources; and the rules compiled
+into the font must all be under the OFL (see `THIRD_PARTY.md`).
 
 ## Licence
 
