@@ -132,7 +132,7 @@ def main():
     seqs = {}
     for wrong, _right, _kind in load_rules():
         gs = sh.glyphs(wrong)
-        if all(g in letters or g == zwnj_glyph for g in gs) and gs:
+        if gs and all(g in letters or g in (zwnj_glyph, "space") for g in gs):
             seqs[tuple(gs)] = True
     print("words:", len(seqs))
 

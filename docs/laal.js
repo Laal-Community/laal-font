@@ -17,6 +17,16 @@ export function findMistakes(text, rules) {
   const out = [];
   const words = [...text.matchAll(WORD)].map((m) => ({ w: m[0], start: m.index, end: m.index + m[0].length }));
   words.forEach((t, i) => {
+    // Mistakes of two or three words (اب و هوا -> آب‌وهوا), longest first.
+    for (const n of [3, 2]) {
+      const last = words[i + n - 1];
+      if (!last) continue;
+      const span = text.slice(t.start, last.end);
+      if (rules.words[span] && !/[^ \u0600-\u06FF\u200c]/.test(span)) {
+        out.push({ start: t.start, end: last.end, wrong: span, right: rules.words[span], kind: "word" });
+        return;
+      }
+    }
     if (/[يك]/.test(t.w)) out.push({ start: t.start, end: t.end, wrong: t.w, right: fixLetters(t.w), kind: "letter" });
     else if (rules.words[t.w]) out.push({ start: t.start, end: t.end, wrong: t.w, right: rules.words[t.w], kind: "word" });
     const next = words[i + 1], prev = words[i - 1];
