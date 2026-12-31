@@ -1,5 +1,12 @@
 # Changelog
 
+## Demo page (2026-12-31)
+
+- Voice typing on the demo page: speak Persian or Dari and the words are written into the box, where Laal marks the
+  mistakes. Speech is recognised in the browser with Telegram's TinyASR (Persian model, Apache 2.0); the audio never
+  leaves the device. The model (about 37 MB) downloads on first use and is kept in the browser's cache. The fonts did
+  not change.
+
 ## 0.3.0 (2026-12-30)
 
 - 408,980 misspellings, up from 16,225 (sources, licences and counts per kind in `data/SOURCES.md`):

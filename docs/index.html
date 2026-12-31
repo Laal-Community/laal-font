@@ -78,6 +78,13 @@ section { padding: 5.5rem 0; border-bottom: 1px solid var(--hair); }
 .paper .btn { border-color: var(--ink); background: var(--ink); color: var(--ivory); padding: .6rem 1.3rem; font-size: .95rem; }
 .paper .btn.ghost { background: transparent; color: var(--ink); border-color: rgba(14, 12, 11, .2); }
 #status { color: #6d655c; font-size: .88rem; }
+.paper .btn.ruby { background: var(--ruby); border-color: var(--ruby); color: #fff; }
+#mic.on { background: var(--ink); border-color: var(--ink); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(179, 18, 42, .2); } }
+@media (prefers-reduced-motion: reduce) { #mic.on { animation: none; } }
+#live { min-height: 1.6em; color: #6d655c; font-size: 1.05rem; padding: .2rem 0 .5rem; }
+#live:empty { display: none; }
+#status progress { width: 8rem; vertical-align: middle; accent-color: var(--ruby); }
 .legend { display: flex; gap: 1.6rem; flex-wrap: wrap; color: var(--ivory-2); font-size: .9rem; margin-top: 1.4rem; }
 .legend span::before { content: ""; display: inline-block; width: 1.8em; height: 3px; vertical-align: middle; margin-inline-end: .5em; background: var(--ruby-soft); border-radius: 2px; }
 .legend span.blue::before { background: #3b8cff; }
@@ -182,12 +189,14 @@ footer a { color: var(--ivory-2); }
   <div class="wrap">
     <div class="head reveal">
       <div><div class="num">۰۱ · امتحان کن</div><h2>بنویس و ببین.</h2></div>
-      <p>این متن چند غلط دارد. خودت هم چیزی بنویس؛ لعل همان لحظه زیر غلط‌ها خط می‌کشد. دکمهٔ «درستش کن» متن را با همان قاعده‌ها اصلاح و کپی می‌کند.</p>
+      <p>این متن چند غلط دارد. خودت هم چیزی بنویس؛ لعل همان لحظه زیر غلط‌ها خط می‌کشد. دکمهٔ «درستش کن» متن را با همان قاعده‌ها اصلاح و کپی می‌کند. با «تایپ صوتی» هم می‌توانی حرف بزنی تا نوشته شود؛ صدا از دستگاهت بیرون نمی‌رود و بار اول مدل گفتار (حدود ۳۷ مگابایت) دانلود می‌شود.</p>
     </div>
     <div class="paper reveal">
       <div class="bar"><span id="which"></span><span>متنت هیچ تغییری نمی‌کند؛ فقط خط کشیده می‌شود.</span></div>
       <textarea id="box" class="live" spellcheck="false" aria-label="متن آزمایشی">سلام! امروز کتاب ها را روی میز گزاشتم و به خانه رفتم. اين متن چند غلط دارد: او حاظر نبود و من میروم. نامه را می نویسم.</textarea>
+      <div id="live" class="live" aria-live="polite"></div>
       <div class="row">
+        <button id="mic" class="btn ruby" type="button" aria-pressed="false">🎤 تایپ صوتی</button>
         <button id="fix" class="btn">درستش کن و کپی کن</button>
         <button id="clear" class="btn ghost">پاک کن</button>
         <span id="status" role="status"></span>
@@ -381,6 +390,7 @@ box.addEventListener(<span class="s">"input"</span>, () =&gt; {
     <div class="limits reveal">
       <div><b>نبودن خط یعنی نشناخته</b>فقط غلط‌های فهرستش را می‌شناسد. خط نخوردن به این معنی نیست که واژه حتماً درست است.</div>
       <div><b>گاهی اشتباه خط می‌کشد</b>بیشتر روی نام‌ها و واژه‌های کم‌کاربرد. این واژه‌ها را می‌شود به <code>data/allow.txt</code> افزود.</div>
+      <div><b>تایپ صوتی فارسی است</b>مدل گفتار TinyASR تلگرام برای فارسی آموزش دیده و روی لهجهٔ دری جداگانه آزمایش نشده؛ گاهی واژه‌ای را اشتباه می‌نویسد.</div>
       <div><b>بیشتر از ویکی‌پدیا</b>ویکی‌پدیای فارسی بیشتر فارسی ایران است؛ داده‌های لعل کامیونیتی واژه‌ها و نام‌های افغانستان را از خط خوردن نگه می‌دارد.</div>
     </div>
   </div>
@@ -391,7 +401,7 @@ box.addEventListener(<span class="s">"input"</span>, () =&gt; {
     <div class="big">لعل</div>
     <div class="cols">
       <p>ساخت <a href="https://github.com/Laal-Community">لعل کامیونیتی</a> · <a href="https://github.com/Laal-Community/laal-font">کد و فونت در گیت‌هاب</a></p>
-      <p>کد: MIT · فونت: SIL Open Font License 1.1 (حرف‌ها از وزیرمتن، اثر صابر راستی‌کردار) · الهام از غلط‌یاب و Geist Proof</p>
+      <p>کد: MIT · فونت: SIL Open Font License 1.1 (حرف‌ها از وزیرمتن، اثر صابر راستی‌کردار) · الهام از غلط‌یاب و Geist Proof · تایپ صوتی: <a href="https://huggingface.co/TelegramMessenger/TinyASR">TinyASR</a> تلگرام (Apache 2.0)</p>
     </div>
   </div>
 </footer>
@@ -417,6 +427,122 @@ document.getElementById("fix").onclick = async () => {
   try { await navigator.clipboard.writeText(box.value); status.textContent = "درست شد و کپی شد."; } catch { status.textContent = "درست شد."; }
 };
 document.getElementById("clear").onclick = () => { box.value = ""; box.focus(); status.textContent = ""; };
+
+// ---- voice typing (TinyASR, on this device) ----
+const mic = document.getElementById("mic"), live = document.getElementById("live");
+const esc = t => String(t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const ASR = "asr/";
+let asr = null, asrReady = null, rec = null, caret = 0;
+async function gunzip(buf) {
+  const b = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+  if (b[0] !== 0x1f || b[1] !== 0x8b) return buf;
+  return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+}
+// download with progress; kept in the browser's cache storage so the next visit needs no download
+async function grab(name, label) {
+  const url = new URL(ASR + name, location.href).href;
+  let cache = null; try { cache = await caches.open("laal-asr-1"); } catch {}
+  let r = cache && await cache.match(url);
+  if (!r) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(name + ": " + res.status);
+    const total = +res.headers.get("content-length") || 0, rd = res.body.getReader(), parts = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await rd.read(); if (done) break;
+      parts.push(value); got += value.length;
+      if (label) status.innerHTML = `${label} <span id="dl"><progress value="${got}" max="${total || got}"></progress> ${(got / 1e6).toFixed(1)} از ${((total || got) / 1e6).toFixed(1)} مگابایت</span>`;
+    }
+    const blob = new Blob(parts);
+    if (cache) try { await cache.put(url, new Response(blob)); } catch {}
+    return gunzip(await blob.arrayBuffer());
+  }
+  return gunzip(await r.arrayBuffer());
+}
+async function wasmFile() {
+  try { const b = await grab("tinyasr-relaxed.wasm"); if (WebAssembly.validate(b)) return b; } catch {}
+  return grab("tinyasr.wasm");
+}
+function bootAsr() {
+  if (asrReady) return asrReady;
+  asrReady = (async () => {
+    const [wasm, vad, model] = await Promise.all([wasmFile(), grab("silero_vad.onnx.gz"), grab("fa.tzf.gz", "دانلود مدل گفتار (فقط بار اول)…")]);
+    status.textContent = "آماده‌سازی مدل گفتار…";
+    asr = new Worker(ASR + "asr-worker.js");
+    await new Promise((ok, bad) => {
+      asr.onmessage = ev => ev.data.type === "ready" ? ok() : ev.data.type === "error" && bad(new Error(ev.data.text));
+      asr.onerror = e => bad(new Error(e.message || "worker"));
+      asr.postMessage({ type: "init", wasm, vad, model }, [wasm, vad, model]);
+    });
+    asr.onmessage = onAsr;
+  })();
+  asrReady.catch(() => { asrReady = null; });
+  return asrReady;
+}
+function words(ws) { return ws.map((w, i) => (i && !w.join ? " " : "") + w.text).join(""); }
+function insert(text) {
+  if (!text) return;
+  const before = box.value.slice(0, caret), sep = before && !/\s$/.test(before) ? " " : "";
+  box.value = before + sep + text + box.value.slice(caret);
+  caret += sep.length + text.length;
+  box.setSelectionRange(caret, caret);
+  box.dispatchEvent(new Event("input"));
+}
+function onAsr(ev) {
+  const m = ev.data;
+  if (m.type === "error") { status.textContent = "خطای تایپ صوتی: " + m.text; stopMic(); return; }
+  if (m.type !== "events") return;
+  for (const e of m.ev) {
+    if (e.type === "commit") { insert(words(e.words)); live.textContent = ""; }
+    else if (e.type === "partial") live.innerHTML = esc(words([...(e.open || []), ...(e.tail || [])]));
+  }
+}
+async function openMic(onChunk) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  const ctx = new AudioContext();
+  // resample to 16 kHz mono in 40 ms chunks (the recogniser's input)
+  const proc = `class P extends AudioWorkletProcessor{constructor(){super();this.r=sampleRate/16000;this.t=0;this.p=0;this.q=0;this.o=[]}
+process(i){const c=i[0][0];if(!c)return true;const r=this.r,n=c.length,x=new Float32Array(n);
+for(let j=0;j<n;j++){const a=j>0?c[j-1]:this.p,b=c[j],d=j+1<n?c[j+1]:c[j];x[j]=r>=2?(a+b+d)/3:b}
+let t=this.t;while(t<n-1){const k=Math.floor(t),f=t-k,a=k<0?this.q:x[k];this.o.push(a+(x[k+1]-a)*f);t+=r}
+this.t=t-n;this.p=c[n-1];this.q=x[n-1];
+if(this.o.length>=640){const o=Float32Array.from(this.o);this.o=[];this.port.postMessage(o,[o.buffer])}return true}}
+registerProcessor("p",P)`;
+  const src = URL.createObjectURL(new Blob([proc], { type: "text/javascript" }));
+  await ctx.audioWorklet.addModule(src); URL.revokeObjectURL(src);
+  const node = new AudioWorkletNode(ctx, "p");
+  node.port.onmessage = ev => onChunk(ev.data);
+  ctx.createMediaStreamSource(stream).connect(node);
+  if (ctx.state === "suspended") await ctx.resume();
+  return { stream, ctx };
+}
+function stopMic() {
+  if (!rec) return;
+  rec.stream?.getTracks().forEach(t => t.stop()); rec.ctx?.close(); rec = null;
+  asr?.postMessage({ type: "stop" });
+  mic.classList.remove("on"); mic.setAttribute("aria-pressed", "false"); mic.textContent = "🎤 تایپ صوتی";
+  live.textContent = ""; status.textContent = "";
+}
+mic.onclick = async () => {
+  if (rec) { stopMic(); return; }
+  if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode || !window.WebAssembly) { status.textContent = "این مرورگر تایپ صوتی را پشتیبانی نمی‌کند."; return; }
+  mic.disabled = true;
+  try {
+    await bootAsr();
+    caret = document.activeElement === box ? box.selectionStart : box.value.length;
+    rec = {};
+    const m = await openMic(x => asr.postMessage({ type: "audio", x }, [x.buffer]));
+    if (!rec) { m.stream.getTracks().forEach(t => t.stop()); m.ctx.close(); return; }
+    Object.assign(rec, m);
+    asr.postMessage({ type: "start" });
+    mic.classList.add("on"); mic.setAttribute("aria-pressed", "true"); mic.textContent = "⏹ تمام";
+    status.textContent = "گوش می‌دهم… حرف بزن.";
+  } catch (err) {
+    rec = null;
+    status.textContent = err && err.name === "NotAllowedError" ? "اجازهٔ میکروفون داده نشد." : "تایپ صوتی راه نیفتاد: " + (err && err.message || err);
+  } finally { mic.disabled = false; }
+};
+
 
 // Copy buttons on code blocks.
 document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {

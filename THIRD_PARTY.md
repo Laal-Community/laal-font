@@ -13,6 +13,7 @@
 | Persian Wikipedia article titles | Names and words: filter only (`data/ext-valid.txt.gz`) | CC BY-SA 4.0 |
 | [sirpooya/persian-lexicon](https://github.com/sirpooya/persian-lexicon) | 1,797 forms it lists as words that collided with a rule, kept so they are never marked (`data/allow-lexicon.txt`); nothing else copied | no licence stated |
 | [spylls](https://github.com/zverok/spylls) | Build tool (Hunspell lookups, not shipped) | MPL 2.0 |
+| [TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) by Telegram (code [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr)), with [Silero VAD](https://github.com/snakers4/silero-vad) | Voice typing on the demo page (`docs/asr/`: the unchanged WebAssembly builds, the Persian model `fa.tzf.gz` and `silero_vad.onnx.gz`). Trained mainly on YODAS v3 (CC BY 3.0) | Apache 2.0 (`docs/asr/LICENSE-tinyasr.txt`); Silero VAD MIT |
 | [fontTools](https://github.com/fonttools/fonttools), [uharfbuzz](https://github.com/harfbuzz/uharfbuzz) | Build tools (not shipped) | MIT, Apache 2.0 |
 
 Inspiration, no code or data taken: [Ghalatyab](https://github.com/mallahyari/ghalatyab) by Mehdi Allahyari and
