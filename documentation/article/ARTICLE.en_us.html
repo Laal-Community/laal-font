@@ -1,0 +1,25 @@
+<h2>A font that knows Persian spelling</h2>
+<p>
+  Spell checkers for Persian and Dari are rare in the places people actually type: forms, chat boxes, school
+  computers with no internet, older phones. Laal puts a small, honest spell check inside the font itself. When a
+  word is a known misspelling, the font swaps its letters for twins with a red line under them; when Arabic «ي» or
+  «ك» is used in Persian text, the line is blue.
+</p>
+<img src="laal-sample.png" alt="Laal underlines misspelt Persian words in red and Arabic letters in blue">
+<h3>How it works</h3>
+<p>
+  Persian letters already change shape with their neighbours through OpenType rules. Laal uses the same mechanism:
+  its <code>calt</code> feature marks the first and last letter of every word, looks the whole word up among rules
+  keyed by its first letter, and puts the line under the word only if it matches a known mistake. A
+  <code>COLR</code> layer paints the line red or blue; where colour fonts are not supported, the line takes the
+  text colour. The underlying characters are never changed.
+</p>
+<h3>Limits</h3>
+<p>
+  No line does not mean the text is correct: Laal only knows the mistakes on its list, and a rare correct word can
+  occasionally be marked. Words with a line lose kerning, and the line sits under the deepest descender, so a line
+  height of about 2.4 works best.
+</p>
+<p>
+  Letter shapes: Vazirmatn by Saber Rastikerdar (SIL Open Font License 1.1). Rules and build: Laal Community.
+</p>

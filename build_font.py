@@ -14,7 +14,7 @@ How it works
   * The words' glyphs are found by shaping each word with HarfBuzz on the base font, so the rules see exactly
     the glyphs the font produces (initial, medial and final forms, ligatures). The text itself never changes.
 """
-import pathlib, sys
+import copy, pathlib, sys
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent, GlyphCoordinates
@@ -260,9 +260,15 @@ def main():
         adv, lsb = hmtx.metrics[g]
         comp = Glyph()
         comp.numberOfContours = -1
-        c1 = GlyphComponent()
-        c1.glyphName, c1.x, c1.y, c1.flags = g, 0, 0, 0x4  # ROUND_XY_TO_GRID
-        comp.components = [c1]
+        if glyf[g].isComposite():
+            # Copy g's own components rather than nesting g: Google Fonts asks for no nested components.
+            comp.components = [copy.deepcopy(c) for c in glyf[g].components]
+            for c in comp.components:
+                c.flags &= ~0x200  # USE_MY_METRICS: the twin keeps g's advance through hmtx
+        else:
+            c1 = GlyphComponent()
+            c1.glyphName, c1.x, c1.y, c1.flags = g, 0, 0, 0x4  # ROUND_XY_TO_GRID
+            comp.components = [c1]
         if with_bar:
             c2 = GlyphComponent()
             c2.glyphName, c2.x, c2.y, c2.flags = bar(max(adv, 1)), 0, 0, 0x4
@@ -363,30 +369,51 @@ def main():
     # Colour: COLR layers paint the bar red or blue under the letter.
     layers = {}
     for src, t in red_map.items():
-        layers[t] = [(src, 0xFFFF), (glyf[t].components[1].glyphName, 0)]
+        layers[t] = [(src, 0xFFFF), (glyf[t].components[-1].glyphName, 0)]
     for src, t in blue_map.items():
-        layers[t] = [(src, 0xFFFF), (glyf[t].components[1].glyphName, 1)]
+        layers[t] = [(src, 0xFFFF), (glyf[t].components[-1].glyphName, 1)]
     font["COLR"] = buildCOLR(layers, version=0)
     font["CPAL"] = buildCPAL([[RED, BLUE]])
 
     # Names.
     name = font["name"]
     for rec in list(name.names):
-        if rec.nameID in (1, 3, 4, 6, 16, 17, 21, 22):
+        if rec.nameID in (1, 3, 4, 6, 10, 16, 17, 21, 22):
             name.removeNames(nameID=rec.nameID)
     version = (ROOT / "VERSION").read_text().strip()
     ps = FAMILY.replace(" ", "")
     for nid, val in {1: FAMILY, 2: "Regular", 3: f"{ps}-Regular;{version}", 4: f"{FAMILY} Regular",
                      5: f"Version {version}", 6: f"{ps}-Regular",
-                     0: "Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn); "
-                        "Laal rules copyright 2026 Laal Community (https://github.com/Laal-Community)",
+                     0: "Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn), "
+                        "Copyright 2026 The Laal Project Authors (https://github.com/Laal-Community/laal-font)",
                      8: "Laal Community", 9: "Laal Community; letters by Saber Rastikerdar (Vazirmatn)",
                      11: "https://github.com/Laal-Community/laal-font",
-                     13: "This Font Software is licensed under the SIL Open Font License, Version 1.1.",
+                     10: "Vazirmatn's letters with OpenType rules that draw a line under misspelt Persian and Dari "
+                         "words. The text itself never changes.",
+                     13: "This Font Software is licensed under the SIL Open Font License, Version 1.1. "
+                         "This license is available with a FAQ at: https://openfontlicense.org",
                      14: "https://openfontlicense.org"}.items():
         name.setName(val, nid, 3, 1, 0x409)
     major, minor = version.split(".")[:2]
     font["head"].fontRevision = float(f"{major}.{minor}")
+
+    # A visible .notdef (a box), so a missing letter shows as a box and not as a space.
+    adv = hmtx.metrics[".notdef"][0] or 1200
+    nd = Glyph()
+    t, w, h0, h1 = 100, adv - 200, 0, 1400
+    nd.coordinates = GlyphCoordinates([(100, h0), (100, h1), (100 + w, h1), (100 + w, h0),
+                                       (100 + t, h0 + t), (100 + w - t, h0 + t), (100 + w - t, h1 - t), (100 + t, h1 - t)])
+    nd.endPtsOfContours = [3, 7]
+    nd.flags = bytearray([1] * 8)
+    nd.numberOfContours = 2
+    nd.program = Program(); nd.program.fromBytecode(b"")
+    glyf.glyphs[".notdef"] = nd
+    hmtx.metrics[".notdef"] = (adv, 100)
+
+    # Design and supported scripts (meta table).
+    meta = newTable("meta")
+    meta.data = {"dlng": "Arab", "slng": "Arab, Latn"}
+    font["meta"] = meta
 
     OUT.mkdir(exist_ok=True)
     stem = FAMILY.replace(" ", "")
