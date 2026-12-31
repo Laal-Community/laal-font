@@ -1,0 +1,29 @@
+name: "خط اشتباه زیر واژهٔ درست"
+description: "لعل زیر واژه یا نامی که درست است خط کشید؟ گزارش بده تا در فهرست واژه‌های درست بیاید."
+title: "[خط اشتباه] "
+labels: ["false-positive"]
+body:
+  - type: textarea
+    id: words
+    attributes:
+      label: "واژه‌های درستی که خط خوردند"
+      description: "هر واژه در یک خط. اگر نام، جا یا واژهٔ محلی است بنویس."
+      placeholder: |
+        کابل
+        ولسوالی (واژهٔ اداری افغانستان)
+    validations:
+      required: true
+  - type: textarea
+    id: sentence
+    attributes:
+      label: "جمله‌ای که در آن دیدی (اختیاری)"
+  - type: dropdown
+    id: font
+    attributes:
+      label: "کدام فونت؟"
+      options:
+        - "لعل لایت (Laal Lite)"
+        - "لعل کامل (Laal)"
+        - "نمی‌دانم"
+    validations:
+      required: true
