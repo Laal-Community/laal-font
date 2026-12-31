@@ -1,0 +1,47 @@
+name: "غلطی که لعل نشناخت"
+description: "یک غلط املایی دیدی و لعل زیرش خط نکشید؟ اینجا گزارش بده."
+title: "[غلط نشناخته] "
+labels: ["missed-mistake"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ممنون که کمک می‌کنی لعل بهتر شود. هر گزارش یک یا چند واژه است؛ هر واژه را در یک خط بنویس.
+  - type: textarea
+    id: words
+    attributes:
+      label: "غلط ← درست"
+      description: "هر خط: واژهٔ غلط، یک خط تیره، واژهٔ درست."
+      placeholder: |
+        گزاشتن - گذاشتن
+        امتهان - امتحان
+    validations:
+      required: true
+  - type: textarea
+    id: sentence
+    attributes:
+      label: "جمله‌ای که در آن دیدی (اختیاری)"
+      description: "کمک می‌کند بفهمیم واژه در چه جایی غلط است."
+  - type: dropdown
+    id: font
+    attributes:
+      label: "کدام فونت؟"
+      options:
+        - "لعل لایت (Laal Lite)"
+        - "لعل کامل (Laal)"
+        - "نمی‌دانم"
+    validations:
+      required: true
+  - type: dropdown
+    id: variety
+    attributes:
+      label: "گونهٔ زبان"
+      options:
+        - "فارسی افغانستان (دری)"
+        - "فارسی ایران"
+        - "تاجیکی یا دیگر"
+  - type: input
+    id: where
+    attributes:
+      label: "کجا امتحان کردی؟ (اختیاری)"
+      placeholder: "سایت لعل، کروم اندروید، ورد ویندوز…"
