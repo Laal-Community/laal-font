@@ -50,12 +50,17 @@ The files are also attached to each [release](https://github.com/Laal-Community/
 *Laal*). The app must support OpenType contextual rules (`calt`); for the red and blue colour it must also support
 colour fonts (COLR). Chrome, Firefox and Safari do. Without colour support the line takes the text colour.
 
-**On a web page:**
+**On a web page,** load it from jsDelivr (no files to host):
 
 ```css
-@font-face { font-family: Laal; src: url(LaalLite-Regular.woff2) format("woff2"); }
+@font-face {
+  font-family: Laal;
+  src: url("https://cdn.jsdelivr.net/gh/Laal-Community/laal-font@0.3.0/fonts/LaalLite-Regular.woff2") format("woff2");
+}
 textarea { font-family: Laal; line-height: 2.4; }
 ```
+
+`@0.3.0` pins the version; `@latest` follows the newest release. The [site](https://laal-community.github.io/laal-font/#use) has a step-by-step guide.
 
 For every mistake, point `src` at `Laal-Regular.woff2` instead.
 
