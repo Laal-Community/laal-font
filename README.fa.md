@@ -34,7 +34,7 @@
 **در صفحهٔ وب:**
 
 ```css
-@font-face { font-family: Laal; src: url(LaalLite-Regular.woff2) format("woff2"); }
+@font-face { font-family: Laal; src: url("https://cdn.jsdelivr.net/gh/Laal-Community/laal-font@0.3.0/fonts/LaalLite-Regular.woff2") format("woff2"); }
 textarea { font-family: Laal; line-height: 2.4; }
 ```
 
