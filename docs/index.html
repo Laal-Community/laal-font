@@ -100,6 +100,10 @@ section { padding: 5.5rem 0; border-bottom: 1px solid var(--hair); }
 @media (prefers-reduced-motion: reduce) { #mic.on { animation: none; } }
 #live { min-height: 1.6em; color: #6d655c; font-size: 1.05rem; padding: .2rem 0 .5rem; }
 #live:empty { display: none; }
+.asr-note { font-size: .78rem; color: #8a8178; margin: .6rem 0 0; }
+.asr-err { display: none; margin-top: .8rem; padding: .7rem 1rem; border-radius: 14px; background: rgba(192, 24, 47, .08); border: 1px solid rgba(192, 24, 47, .25); color: #7a1020; font-size: .9rem; }
+.asr-err.show { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }
+.asr-err button { font: .85rem Laal, sans-serif; border: 1px solid rgba(192, 24, 47, .4); background: transparent; color: #7a1020; border-radius: 999px; padding: .2rem .8rem; cursor: pointer; }
 #status progress { width: 8rem; vertical-align: middle; accent-color: var(--ruby); }
 .legend { display: flex; gap: 1.6rem; flex-wrap: wrap; color: var(--ivory-2); font-size: .9rem; margin-top: 1.4rem; }
 .legend span::before { content: ""; display: inline-block; width: 1.8em; height: 3px; vertical-align: middle; margin-inline-end: .5em; background: var(--ruby-soft); border-radius: 2px; }
@@ -242,6 +246,8 @@ footer a { color: var(--ivory-2); }
         <button id="clear" class="btn ghost">پاک کن</button>
         <span id="status" role="status"></span>
       </div>
+      <div id="asr-err" class="asr-err" role="alert"><span id="asr-err-text"></span><button id="asr-retry" type="button">دوباره امتحان کن</button></div>
+      <p class="asr-note">تایپ صوتی با یک مدل گفتار جدا کار می‌کند. اگر واژه‌ای را اشتباه شنید یا نوشت، خطای مدل گفتار است، نه فونت لعل.</p>
     </div>
     <div class="legend"><span>غلط املایی یا نیم‌فاصلهٔ جاافتاده</span><span class="blue">«ي» یا «ك» عربی به جای «ی» و «ک»</span></div>
   </div>
@@ -531,9 +537,36 @@ function insert(text) {
   box.setSelectionRange(caret, caret);
   box.dispatchEvent(new Event("input"));
 }
+// Friendly fallback errors for voice typing: say what went wrong and what to do; the font and the text box keep working.
+const errBox = document.getElementById("asr-err"), errText = document.getElementById("asr-err-text"), retry = document.getElementById("asr-retry");
+function asrFail(kind, canRetry = true) {
+  const msg = {
+    unsupported: "این مرورگر تایپ صوتی را پشتیبانی نمی‌کند. کروم، اج یا فایرفاکس تازه را امتحان کن؛ نوشتن با کیبورد مثل همیشه کار می‌کند.",
+    insecure: "تایپ صوتی فقط روی نشانی امن (https) کار می‌کند.",
+    denied: "اجازهٔ میکروفون داده نشد. از تنظیمات مرورگر اجازه بده و دوباره امتحان کن.",
+    nomic: "میکروفونی پیدا نشد. میکروفون را وصل کن و دوباره امتحان کن.",
+    busy: "میکروفون دست برنامهٔ دیگری است. آن را ببند و دوباره امتحان کن.",
+    download: "دانلود مدل گفتار کامل نشد. اینترنتت را بررسی کن و دوباره امتحان کن.",
+    model: "مدل گفتار روی این دستگاه راه نیفتاد. شاید حافظهٔ دستگاه کم است؛ صفحه را دوباره باز کن.",
+    stopped: "تایپ صوتی وسط کار متوقف شد. دوباره امتحان کن."
+  }[kind] || "تایپ صوتی راه نیفتاد. دوباره امتحان کن.";
+  errText.textContent = msg; retry.style.display = canRetry ? "" : "none"; errBox.classList.add("show"); status.textContent = "";
+}
+function asrErrKind(err) {
+  const n = err && err.name, t = String(err && err.message || err);
+  if (n === "NotAllowedError" || n === "SecurityError") return "denied";
+  if (n === "NotFoundError" || n === "OverconstrainedError") return "nomic";
+  if (n === "NotReadableError" || n === "AbortError") return "busy";
+  if (n === "TypeError" && /fetch|network/i.test(t) || /: \d{3}$/.test(t)) return "download";
+  return "model";
+}
+retry.onclick = () => { errBox.classList.remove("show"); mic.click(); };
+if (!window.isSecureContext) { mic.disabled = true; asrFail("insecure", false); }
+else if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode || !window.WebAssembly || !window.Worker || !window.DecompressionStream) { mic.disabled = true; asrFail("unsupported", false); }
+
 function onAsr(ev) {
   const m = ev.data;
-  if (m.type === "error") { status.textContent = "خطای تایپ صوتی: " + m.text; stopMic(); return; }
+  if (m.type === "error") { stopMic(); asrFail("stopped"); return; }
   if (m.type !== "events") return;
   for (const e of m.ev) {
     if (e.type === "commit") { insert(words(e.words)); live.textContent = ""; }
@@ -568,7 +601,7 @@ function stopMic() {
 }
 mic.onclick = async () => {
   if (rec) { stopMic(); return; }
-  if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode || !window.WebAssembly) { status.textContent = "این مرورگر تایپ صوتی را پشتیبانی نمی‌کند."; return; }
+  errBox.classList.remove("show");
   mic.disabled = true;
   try {
     await bootAsr();
@@ -582,7 +615,8 @@ mic.onclick = async () => {
     status.textContent = "گوش می‌دهم… حرف بزن.";
   } catch (err) {
     rec = null;
-    status.textContent = err && err.name === "NotAllowedError" ? "اجازهٔ میکروفون داده نشد." : "تایپ صوتی راه نیفتاد: " + (err && err.message || err);
+    console.warn("voice typing:", err);
+    asrFail(asrErrKind(err));
   } finally { mic.disabled = false; }
 };
 
